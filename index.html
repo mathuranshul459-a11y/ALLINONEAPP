@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All-In-One Ultimate Tool</title>
+    <!-- Fonts and Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- QR Code Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <style>
+        :root {
+            --primary-bg: #f0f4f8;
+            --card-bg: rgba(255, 255, 255, 0.9);
+            --text-color: #333;
+            --accent-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
+
+        body {
+            background-color: var(--primary-bg);
+            background-image: radial-gradient(circle at top right, #e0eafc, #cfdef3);
+            min-height: 100vh;
+            color: var(--text-color);
+            padding-bottom: 50px;
+        }
+
+        /* Header UI */
+        header {
+            padding: 30px 20px;
+            text-align: center;
+            background: var(--accent-gradient);
+            color: white;
+            border-bottom-left-radius: 30px;
+            border-bottom-right-radius: 30px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .search-bar {
+            width: 90%;
+            max-width: 500px;
+            padding: 12px 20px;
+            border-radius: 25px;
+            border: none;
+            margin-top: 15px;
+            outline: none;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        /* Main Grid */
+        .container {
+            padding: 15px;
+            max-width: 800px;
+            margin: auto;
+        }
+
+        .tool-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .tool-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 20px 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.3s;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(255,255,255,0.4);
+        }
+
+        .tool-card:hover { transform: translateY(-5px); }
+
+        .tool-card i {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            display: block;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .tool-card span { font-size: 0.8rem; font-weight: 600; color: #555; }
+
+        /* Tool Detail Screen */
+        #tool-screen {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--primary-bg);
+            z-index: 100;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .back-btn {
+            background: #fff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 15px;
+            cursor: pointer;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .tool-content {
+            background: white;
+            padding: 25px;
+            border-radius: 25px;
+            box-shadow: var(--shadow);
+        }
+
+        /* Tools Styles */
+        input, select, button {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 10px;
+            border: 1px solid #ddd;
+        }
+        button { background: var(--accent-gradient); color: white; border: none; font-weight: bold; cursor: pointer; }
+        
+        #canvas { border: 1px solid #000; width: 100%; height: 300px; background: white; cursor: crosshair; }
+        .result-box { padding: 15px; background: #f9f9f9; border-radius: 10px; margin-top: 10px; font-weight: bold; }
+
+        @media (max-width: 480px) {
+            .tool-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>All-In-One Tool</h1>
+    <p>20+ Tools in One Place</p>
+    <input type="text" class="search-bar" placeholder="Search tools...">
+</header>
+
+<div class="container">
+    <div class="tool-grid" id="mainGrid">
+        <!-- 20 Tools Icons -->
+        <div class="tool-card" onclick="openTool('calc')"><i class="fas fa-calculator"></i><span>Calculator</span></div>
+        <div class="tool-card" onclick="openTool('timer')"><i class="fas fa-stopwatch"></i><span>Timer</span></div>
+        <div class="tool-card" onclick="openTool('daycount')"><i class="fas fa-calendar-alt"></i><span>Day Counter</span></div>
+        <div class="tool-card" onclick="openTool('tts')"><i class="fas fa-volume-up"></i><span>Text to Speech</span></div>
+        <div class="tool-card" onclick="openTool('qr')"><i class="fas fa-qrcode"></i><span>QR Generator</span></div>
+        <div class="tool-card" onclick="openTool('loc')"><i class="fas fa-map-marker-alt"></i><span>My Location</span></div>
+        <div class="tool-card" onclick="openTool('color')"><i class="fas fa-eye-dropper"></i><span>Color Picker</span></div>
+        <div class="tool-card" onclick="openTool('morse')"><i class="fas fa-braille"></i><span>Morse Code</span></div>
+        <div class="tool-card" onclick="openTool('device')"><i class="fas fa-mobile-alt"></i><span>Device Info</span></div>
+        <div class="tool-card" onclick="openTool('paint')"><i class="fas fa-paint-brush"></i><span>Paint Kit</span></div>
+        <div class="tool-card" onclick="openTool('bmi')"><i class="fas fa-weight"></i><span>BMI Calculator</span></div>
+        <div class="tool-card" onclick="openTool('pass')"><i class="fas fa-key"></i><span>Password Gen</span></div>
+        <div class="tool-card" onclick="openTool('unit')"><i class="fas fa-ruler-combined"></i><span>Unit Converter</span></div>
+        <div class="tool-card" onclick="openTool('notes')"><i class="fas fa-sticky-note"></i><span>Quick Notes</span></div>
+        <div class="tool-card" onclick="openTool('age')"><i class="fas fa-birthday-cake"></i><span>Age Calc</span></div>
+        <div class="tool-card" onclick="openTool('words')"><i class="fas fa-font"></i><span>Word Counter</span></div>
+        <div class="tool-card" onclick="openTool('enhance')"><i class="fas fa-magic"></i><span>Img Enhancer</span></div>
+        <div class="tool-card" onclick="openTool('lorem')"><i class="fas fa-file-alt"></i><span>Lorem Ipsum</span></div>
+        <div class="tool-card" onclick="openTool('temp')"><i class="fas fa-thermometer-half"></i><span>Temp Converter</span></div>
+        <div class="tool-card" onclick="openTool('binary')"><i class="fas fa-code"></i><span>Binary Conv</span></div>
+    </div>
+</div>
+
+<!-- Overlay Screen -->
+<div id="tool-screen">
+    <button class="back-btn" onclick="closeTool()"><i class="fas fa-arrow-left"></i> Back</button>
+    <div class="tool-content" id="tool-body">
+        <!-- Content will be injected here -->
+    </div>
+</div>
+
+<script>
+    const toolBody = document.getElementById('tool-body');
+    const toolScreen = document.getElementById('tool-screen');
+
+    function openTool(tool) {
+        toolScreen.style.display = 'block';
+        let html = '';
+
+        switch(tool) {
+            case 'calc':
+                html = `<h2>Calculator</h2>
+                        <input type="text" id="calc-display" readonly>
+                        <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:5px;">
+                            ${['7','8','9','/','4','5','6','*','1','2','3','-','0','.','=','+'].map(btn => 
+                                `<button onclick="doCalc('${btn}')">${btn}</button>`).join('')}
+                            <button onclick="document.getElementById('calc-display').value=''" style="grid-column: span 4; background:red;">Clear</button>
+                        </div>`;
+                break;
+
+            case 'timer':
+                html = `<h2>Timer</h2>
+                        <input type="number" id="t-min" placeholder="Minutes">
+                        <button onclick="startTimer()">Start</button>
+                        <div id="t-display" class="result-box">00:00</div>`;
+                break;
+
+            case 'qr':
+                html = `<h2>QR Generator</h2>
+                        <input type="text" id="qr-input" placeholder="Enter text/URL">
+                        <button onclick="genQR()">Generate</button>
+                        <div id="qrcode" style="margin-top:20px; display:flex; justify-content:center;"></div>`;
+                break;
+
+            case 'tts':
+                html = `<h2>Text to Speech</h2>
+                        <textarea id="tts-text" rows="4" style="width:100%; padding:10px;" placeholder="Yahan likhen..."></textarea>
+                        <button onclick="speakText()">Speak</button>`;
+                break;
+
+            case 'loc':
+                html = `<h2>My Location</h2>
+                        <button onclick="getLoc()">Get Coordinates</button>
+                        <div id="loc-res" class="result-box">Location hidden</div>`;
+                break;
+
+            case 'color':
+                html = `<h2>Color Picker</h2>
+                        <input type="color" id="clr-pick" style="height:100px;">
+                        <button onclick="document.getElementById('clr-res').innerText = document.getElementById('clr-pick').value">Get Hex</button>
+                        <div id="clr-res" class="result-box">#ffffff</div>`;
+                break;
+
+            case 'device':
+                html = `<h2>Device Info</h2>
+                        <div class="result-box">
+                            Browser: ${navigator.appName}<br>
+                            Platform: ${navigator.platform}<br>
+                            Online: ${navigator.onLine ? 'Yes' : 'No'}<br>
+                            Screen: ${screen.width}x${screen.height}
+                        </div>`;
+                break;
+
+            case 'morse':
+                html = `<h2>Morse Code</h2>
+                        <input type="text" id="morse-in" placeholder="Text to Morse">
+                        <button onclick="toMorse()">Convert</button>
+                        <div id="morse-res" class="result-box">....</div>`;
+                break;
+
+            case 'bmi':
+                html = `<h2>BMI Calculator</h2>
+                        <input type="number" id="bmi-w" placeholder="Weight (kg)">
+                        <input type="number" id="bmi-h" placeholder="Height (cm)">
+                        <button onclick="calcBMI()">Calculate</button>
+                        <div id="bmi-res" class="result-box"></div>`;
+                break;
+
+            case 'pass':
+                html = `<h2>Password Generator</h2>
+                        <button onclick="genPass()">Generate Secure Password</button>
+                        <div id="pass-res" class="result-box"></div>`;
+                break;
+
+            case 'paint':
+                html = `<h2>Paint Kit</h2>
+                        <canvas id="canvas"></canvas>
+                        <button onclick="clearCanvas()" style="background:red;">Clear</button>`;
+                setTimeout(initPaint, 100);
+                break;
+
+            case 'age':
+                html = `<h2>Age Calculator</h2>
+                        <input type="date" id="birth-date">
+                        <button onclick="calcAge()">Calc Age</button>
+                        <div id="age-res" class="result-box"></div>`;
+                break;
+            
+            case 'notes':
+                html = `<h2>Quick Notes</h2>
+                        <textarea id="note-area" rows="10" style="width:100%;" oninput="localStorage.setItem('mynote', this.value)"></textarea>`;
+                setTimeout(() => document.getElementById('note-area').value = localStorage.getItem('mynote') || '', 100);
+                break;
+
+            case 'words':
+                html = `<h2>Word Counter</h2>
+                        <textarea id="word-in" rows="5" oninput="countWords()"></textarea>
+                        <div id="word-res" class="result-box">Words: 0 | Chars: 0</div>`;
+                break;
+
+            case 'temp':
+                html = `<h2>Temp Converter</h2>
+                        <input type="number" id="deg-in" placeholder="Celsius">
+                        <button onclick="convTemp()">To Fahrenheit</button>
+                        <div id="temp-res" class="result-box"></div>`;
+                break;
+
+            default:
+                html = `<h2>Working...</h2><p>This tool is coming soon!</p>`;
+        }
+        toolBody.innerHTML = html;
+    }
+
+    function closeTool() { toolScreen.style.display = 'none'; }
+
+    // --- Tool Logic Functions ---
+
+    function doCalc(val) {
+        let d = document.getElementById('calc-display');
+        if(val === '=') d.value = eval(d.value);
+        else d.value += val;
+    }
+
+    function genQR() {
+        document.getElementById("qrcode").innerHTML = "";
+        new QRCode(document.getElementById("qrcode"), document.getElementById('qr-input').value);
+    }
+
+    function speakText() {
+        let msg = new SpeechSynthesisUtterance(document.getElementById('tts-text').value);
+        window.speechSynthesis.speak(msg);
+    }
+
+    function startTimer() {
+        let time = document.getElementById('t-min').value * 60;
+        let display = document.getElementById('t-display');
+        let interval = setInterval(() => {
+            let m = Math.floor(time / 60);
+            let s = time % 60;
+            display.innerText = `${m}:${s < 10 ? '0' : ''}${s}`;
+            if(time <= 0) { clearInterval(interval); alert("Time's up!"); }
+            time--;
+        }, 1000);
+    }
+
+    function getLoc() {
+        navigator.geolocation.getCurrentPosition(p => {
+            document.getElementById('loc-res').innerText = `Lat: ${p.coords.latitude}, Lon: ${p.coords.longitude}`;
+        });
+    }
+
+    function toMorse() {
+        const map = { 'a': '.-', 'b': '-...', 'c': '-.-.', 'd': '-..', 'e': '.', 'f': '..-.', 'g': '--.', 'h': '....', ' ': '/' };
+        let input = document.getElementById('morse-in').value.toLowerCase();
+        let res = input.split('').map(c => map[c] || '').join(' ');
+        document.getElementById('morse-res').innerText = res;
+    }
+
+    function calcBMI() {
+        let w = document.getElementById('bmi-w').value;
+        let h = document.getElementById('bmi-h').value / 100;
+        let bmi = (w / (h * h)).toFixed(2);
+        document.getElementById('bmi-res').innerText = "BMI: " + bmi;
+    }
+
+    function genPass() {
+        let pass = Math.random().toString(36).slice(-10);
+        document.getElementById('pass-res').innerText = pass;
+    }
+
+    function countWords() {
+        let text = document.getElementById('word-in').value;
+        let w = text.trim().split(/\s+/).filter(x => x).length;
+        document.getElementById('word-res').innerText = `Words: ${w} | Chars: ${text.length}`;
+    }
+
+    function calcAge() {
+        let dob = new Date(document.getElementById('birth-date').value);
+        let diff = Date.now() - dob.getTime();
+        let age = new Date(diff).getUTCFullYear() - 1970;
+        document.getElementById('age-res').innerText = "Age: " + age + " years";
+    }
+
+    function convTemp() {
+        let c = document.getElementById('deg-in').value;
+        document.getElementById('temp-res').innerText = (c * 9/5 + 32) + " °F";
+    }
+
+    // Paint Logic
+    function initPaint() {
+        const canvas = document.getElementById('canvas');
+        if(!canvas) return;
+        const ctx = canvas.getContext('2d');
+        let painting = false;
+        canvas.width = canvas.offsetWidth;
+        canvas.height = 300;
+
+        canvas.onmousedown = () => painting = true;
+        canvas.onmouseup = () => { painting = false; ctx.beginPath(); };
+        canvas.onmousemove = (e) => {
+            if(!painting) return;
+            ctx.lineWidth = 5;
+            ctx.lineCap = 'round';
+            let rect = canvas.getBoundingClientRect();
+            ctx.lineTo(e.clientX - rect.left, e.clientY - rect.top);
+            ctx.stroke();
+        };
+    }
+    function clearCanvas() {
+        const canvas = document.getElementById('canvas');
+        canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+    }
+</script>
+
+</body>
+</html>
